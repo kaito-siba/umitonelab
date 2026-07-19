@@ -140,4 +140,24 @@ export const submitButton = style({
   ':active': {
     transform: 'translateY(0)',
   },
+  ':disabled': {
+    opacity: 0.7,
+    cursor: 'not-allowed',
+    transform: 'none',
+    boxShadow: 'none',
+  },
+})
+
+export const successMessage = style({
+  marginTop: '1rem',
+  color: '#34d399', // A nice green color
+  textAlign: 'center',
+  fontWeight: 500,
+})
+
+export const errorMessage = style({
+  marginTop: '1rem',
+  color: '#f87171', // A gentle red color
+  textAlign: 'center',
+  fontWeight: 500,
 })

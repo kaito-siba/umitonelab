@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import * as styles from './Contact.css'
 
+type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error'
+
 export const Contact = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     message: '',
   })
+  const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle')
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -15,11 +18,42 @@ export const Contact = () => {
     })
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // ここで実際の送信処理を実装
-    console.log('Form submitted:', formData)
-    alert('お問い合わせありがとうございます。後日ご連絡させていただきます。')
+    setSubmitStatus('submitting')
+
+    try {
+      const response = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
+
+      if (response.ok) {
+        setSubmitStatus('success')
+        setFormData({ name: '', email: '', message: '' })
+      } else {
+        setSubmitStatus('error')
+      }
+    } catch (error) {
+      console.error('Error submitting form:', error)
+      setSubmitStatus('error')
+    }
+  }
+
+  const getButtonText = () => {
+    switch (submitStatus) {
+      case 'submitting':
+        return '送信中...'
+      case 'success':
+        return '送信成功'
+      case 'error':
+        return '再試行'
+      default:
+        return '送信する'
+    }
   }
 
   return (
@@ -57,6 +91,7 @@ export const Contact = () => {
                 onChange={handleChange}
                 className={styles.input}
                 required
+                disabled={submitStatus === 'submitting'}
               />
             </div>
             <div className={styles.formGroup}>
@@ -68,6 +103,7 @@ export const Contact = () => {
                 onChange={handleChange}
                 className={styles.input}
                 required
+                disabled={submitStatus === 'submitting'}
               />
             </div>
             <div className={styles.formGroup}>
@@ -79,11 +115,26 @@ export const Contact = () => {
                 className={styles.textarea}
                 rows={5}
                 required
+                disabled={submitStatus === 'submitting'}
               />
             </div>
-            <button type="submit" className={styles.submitButton}>
-              送信する
+            <button
+              type="submit"
+              className={styles.submitButton}
+              disabled={submitStatus === 'submitting' || submitStatus === 'success'}
+            >
+              {getButtonText()}
             </button>
+            {submitStatus === 'success' && (
+              <p className={styles.successMessage}>
+                お問い合わせありがとうございます。確認メールを送信しました。
+              </p>
+            )}
+            {submitStatus === 'error' && (
+              <p className={styles.errorMessage}>
+                送信に失敗しました。時間をおいて再度お試しください。
+              </p>
+            )}
           </form>
         </div>
       </div>
